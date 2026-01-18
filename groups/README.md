@@ -33,27 +33,5 @@ group_names.csv should have the following columns:
 group_labels,group_name
 ```
 
-Examples:
-
-If the group label is sample-wise, then group_labels.csv has the following format, only one item for the attribute "group_labels" for each sample.
-```csv
-sample_id,group_labels
-0,0
-1,1
-2,2
-```
-
-If the group label is frame-wise, then group_labels.csv has the following format, a list of group labels for the attribute "group_labels" for each frame.
-```csv
-sample_id,group_labels
-0,[0,1,2]
-1,[1,2,3]
-2,[2,3,4]
-```
-
-The group_names.csv has the following format:
-```csv
-group_label, group_name
-0,bonafide
-1,spoof
-```
+For detailed format specifications and example files, see:
+- [Group Labels Documentation](../data/examples/README.md#group-labels)
