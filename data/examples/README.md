@@ -1,10 +1,24 @@
-# Example Chosen Neurons Table
+# Example Data Files
 
-This directory contains an example script to generate a sample `chosen_neurons_table.pkl` file that demonstrates the expected format.
+This directory contains example files and scripts demonstrating the expected formats for property neuron computation data structures.
 
-## Format Specification
+## Table of Contents
 
-The `chosen_neurons_table.pkl` file must be a pickle file containing a dictionary with the following structure:
+- [Chosen Neurons Table](#chosen-neurons-table)
+- [Group Labels](#group-labels)
+  - [Sample-wise Labels](#sample-wise-labels)
+  - [Frame-wise Labels](#frame-wise-labels)
+  - [Group Names](#group-names)
+- [Group Neurons](#group-neurons)
+- [Documentation](#documentation)
+
+## Chosen Neurons Table
+
+The chosen neurons table stores top-k neuron activations for each frame across all layers.
+
+### Format
+
+The `chosen_neurons_table.pkl` file is a pickle file containing:
 
 ```python
 {
@@ -26,40 +40,108 @@ The `chosen_neurons_table.pkl` file must be a pickle file containing a dictionar
 }
 ```
 
-### Field Descriptions
+**Key Fields:**
+- `metadata.num_layers`: Number of transformer layers
+- `metadata.n_tokens`: Vocabulary size
+- `metadata.n_neurons`: Number of neurons per layer
+- `metadata.tau`: Top-k neurons per frame (typically `round(n_neurons * 0.01)`)
+- `samples[].sample_id`: Unique identifier (must match IDs in `group_labels.csv`)
+- `samples[].token_sequence`: Token sequence, shape `[T]` where T = number of frames
+- `samples[].topk_indices`: Top-k neuron indices, shape `[L, T, tau]` where L = layers, T = frames, tau = top-k count
 
-- **metadata.num_layers**: Number of transformer layers in the SSL model
-- **metadata.n_tokens**: Vocabulary size (number of unique token IDs)
-- **metadata.n_neurons**: Number of neurons (hidden units) per layer
-- **metadata.tau**: Number of top-k neurons selected per frame (typically `round(n_neurons * 0.01)`)
-- **samples[].sample_id**: Unique identifier for each audio sample (must match IDs in `group_labels.csv`)
-- **samples[].token_sequence**: Token sequence for the sample, shape `[T]` where T is the number of frames
-- **samples[].topk_indices**: Top-k neuron indices for each layer and frame, shape `[L, T, tau]` where:
-  - L = number of layers
-  - T = number of frames (must match length of `token_sequence`)
-  - tau = number of top-k neurons
-
-## Generate Example File
-
-Run the example script to generate a sample file:
+### Generate Example
 
 ```bash
 python create_example_chosen_neurons_table.py
 ```
 
-This will create `example_chosen_neurons_table.pkl` in this directory.
+This creates `example_chosen_neurons_table.pkl` in this directory.
 
-## Group Labels Format Examples
+## Group Labels
 
-This directory also contains example files demonstrating the format for group labels:
+Group labels categorize samples or frames into groups. Labels can be **sample-wise** (one label per sample) or **frame-wise** (one label per frame).
 
-- **`group_labels_samplewise.csv`**: Example of sample-wise labels (one label per audio sample)
-- **`group_labels_framewise.csv`**: Example of frame-wise labels (one label per audio frame)
-- **`group_names.csv`**: Example mapping of group label IDs to group names
+**Note**: The `sample_id` values in `group_labels.csv` must match the `sample_id` values in the `chosen_neurons_table.pkl` file.
 
-See the main [README.md](../../README.md) for usage instructions.
+### Sample-wise Labels
+
+Format for `group_labels.csv` with one group label per sample:
+
+```csv
+sample_id,group_label
+0,0
+1,1
+2,2
+```
+
+**Example file**: `group_labels_samplewise.csv`
+
+### Frame-wise Labels
+
+Format for `group_labels.csv` with a list of group labels for each frame:
+
+```csv
+sample_id,group_labels
+0,[0,1,2]
+1,[1,2,3]
+2,[2,3,4]
+```
+
+**Example file**: `group_labels_framewise.csv`
+
+### Group Names
+
+The `group_names.csv` file maps group label IDs to group names:
+
+```csv
+group_label,group_name
+0,bonafide
+1,spoof
+```
+
+**Example file**: `group_names.csv`
+
+## Group Neurons
+
+The group neurons JSON file stores identified group neurons for each layer and group.
+
+### Format
+
+The `group_neurons.json` file structure:
+
+```json
+{
+    "layer_idx+1": {
+        "group_name": [neuron_idx1, neuron_idx2, ...]
+    },
+    ...
+}
+```
+
+**Key Fields:**
+- `layer_idx+1`: Layer index as string (1-indexed, so layer 0 → "1")
+- `group_name`: Group name (must match values in `group_names.csv`)
+- `neuron_idx`: List of neuron indices (0-indexed) for this layer and group
+
+**Example:**
+```json
+{
+    "1": {
+        "bonafide": [6, 7, 8],
+        "spoof": [3, 4, 5]
+    },
+    "2": {
+        "bonafide": [10, 11, 20],
+        "spoof": [1, 2, 9]
+    }
+}
+```
+
+**Example file**: `example_group_neurons.json`
 
 ## Documentation
 
-For detailed information about the chosen neurons table format and how it's generated, see:
+For detailed information about the computation pipeline and how these formats are used, see:
 - [Property Neuron Frontend Explanation](../../docs/pn_fn_frontend_explain.md)
+
+For usage instructions, see the main [README.md](../../README.md).
