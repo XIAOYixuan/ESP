@@ -13,6 +13,7 @@ According to [pn_fn_frontend_explain.md](pn_fn_frontend_explain.md), there are t
     - P_group(neuron|token) > random_baseline
     - Shape: [num_group, num_layers, n_tokens, n_neurons]
     - Value True means the neuron is activated
+    - The random_baseline calculation can be found in the [pn_fn_frontend_explain.md](pn_fn_frontend_explain.md).
 2. Get the activation percentage matrix:
     - Sum over the tokens dimension, then divide by n_tokens, [num_group, num_layers, n_neurons]
 3. Get the group neurons:

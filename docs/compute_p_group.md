@@ -121,3 +121,29 @@ python compute_p_group.py \
     group_silence/ASVSpoof19/dev \
     --device cuda
 ```
+
+### Output format
+
+The output file `p_group.pkl` is saved to `group_dir/p_group.pkl` and contains:
+
+```python
+{
+    'metadata': {
+        # Same format as chosen_neurons_table metadata
+        # See [Chosen Neurons Table Documentation](../data/examples/README.md#chosen-neurons-table) for details
+    },
+    'group_names': [
+        {
+            'group_label': int,    # Group label ID
+            'group_name': str      # Group name
+        },
+        ...
+    ],
+    'p_group': np.ndarray         # Shape: [num_groups, num_layers, n_tokens, n_neurons], dtype: float32
+}
+```
+
+**Key Fields:**
+- `metadata`: Metadata dictionary with the same format as the input `chosen_neurons_table.pkl`. For detailed format specification, see the [Chosen Neurons Table Documentation](../data/examples/README.md#chosen-neurons-table).
+- `group_names`: List of dictionaries mapping group label IDs to group names. The format matches the `group_names.csv` file structure (see [Group Labels Documentation](../data/examples/README.md#group-names)).
+- `p_group`: Probability matrix of shape `[num_groups, num_layers, n_tokens, n_neurons]` where each value `p_group[g, l, t, n]` represents the conditional probability `P(neuron=n | token=t, layer=l, group=g)`. Values are in the range [0.0, 1.0], with 0.0 assigned where no token occurrences exist for that group/layer/token combination.

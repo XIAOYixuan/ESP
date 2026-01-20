@@ -26,8 +26,8 @@ The `chosen_neurons_table.pkl` file is a pickle file containing:
         'num_layers': int,      # Number of layers in the model
         'n_tokens': int,        # Number of unique tokens
         'n_neurons': int,      # Number of neurons per layer
-        'tau': int,             # Number of top-k neurons selected (optional)
-        'num_samples': int      # Number of samples (optional)
+        'tau': int,             # Number of top-k neurons selected 
+        'num_samples': int      # Number of samples
     },
     'samples': [
         {
