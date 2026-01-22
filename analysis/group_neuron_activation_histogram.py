@@ -12,6 +12,7 @@ def main():
     parser.add_argument('input_dir', type=str)
     parser.add_argument('-l', '--layer', type=int, required=True)
     parser.add_argument('-t', '--token', type=int, required=True)
+    parser.add_argument('--unsort', action='store_true', help='Do not sort probabilities (default: sorted)')
     args = parser.parse_args()
     
     input_dir = Path(args.input_dir)
@@ -39,18 +40,22 @@ def main():
     for group_idx in range(num_groups):
         probabilities = p_group[group_idx, layer_idx, token_idx, :]
         
-        sorted_indices = np.argsort(probabilities)[::-1]
-        sorted_probs = probabilities[sorted_indices]
+        if args.unsort:
+            probs_to_plot = probabilities
+        else:
+            sorted_indices = np.argsort(probabilities)[::-1]
+            probs_to_plot = probabilities[sorted_indices]
         
         fig, ax = plt.subplots(figsize=(12, 6))
-        ax.bar(np.arange(len(sorted_probs)), sorted_probs, width=1.0)
+        ax.bar(np.arange(len(probs_to_plot)), probs_to_plot, width=1.0)
         ax.set_ylabel('P_group(neuron|token)')
         ax.set_title(f'Group: {group_names[group_idx]["group_name"]}, Layer: {args.layer}, Token: {args.token}')
         ax.grid(True, alpha=0.3)
         
-        output_path = output_dir / f'{args.layer}_{args.token}.png'
+        suffix = '_unsort' if args.unsort else ''
+        output_path = output_dir / f'{args.layer}_{args.token}{suffix}.png'
         if num_groups > 1:
-            output_path = output_dir / f'{args.layer}_{args.token}_group{group_idx}.png'
+            output_path = output_dir / f'{args.layer}_{args.token}_group{group_idx}{suffix}.png'
         
         plt.savefig(output_path, dpi=150, bbox_inches='tight')
         plt.close()
