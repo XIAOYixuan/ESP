@@ -75,10 +75,11 @@ neuron_count.index_add_(0, index_matrix, ones) # shape [num_groups, num_layers, 
 ## How to Normalize
 
 Now we should have the neuron_count matrix [num_groups, num_layers, n_tokens, n_neurons].
-We can simply perform sum(dim=-1) to get the token_count matrix [num_groups, num_layers, n_tokens, 1].
+We can simply perform sum(dim=-1, keepdim=True) to get the token_count matrix [num_groups, num_layers, n_tokens, 1].
+We also need to divide the token_count by the tau because the count will be added tau times for each token.
 
 ```python
-token_count = neuron_count.sum(dim=-1) # shape [num_groups, num_layers, n_tokens, 1]
+token_count = neuron_count.sum(dim=-1, keepdim=True) # shape [num_groups, num_layers, n_tokens, 1]
 ```
 
 Then we can normalize the neuron_count matrix by the token_count matrix to get the P_group(neuron|token) matrix.
@@ -102,7 +103,8 @@ Inputs:
     - More info can be found in the [groups/README.md](../groups/README.md) document.
     - The format of these two csv files is described in the [Group Labels Documentation](../data/examples/README.md#group-labels) document.
 - output_dir: The output dir is the same as the group_dir
-    - group_dir/p_group.pkl 
+    - group_dir/p_group.pkl
+    - group_dir/group_token_count.pkl 
 - device: The device to use for the computation, default is `cuda`
     - choices: `cuda`, `cpu`
 
@@ -123,6 +125,10 @@ python compute_p_group.py \
 ```
 
 ### Output format
+
+The script generates two output files:
+
+#### 1. `p_group.pkl`
 
 The output file `p_group.pkl` is saved to `group_dir/p_group.pkl` and contains:
 
@@ -147,3 +153,29 @@ The output file `p_group.pkl` is saved to `group_dir/p_group.pkl` and contains:
 - `metadata`: Metadata dictionary with the same format as the input `chosen_neurons_table.pkl`. For detailed format specification, see the [Chosen Neurons Table Documentation](../data/examples/README.md#chosen-neurons-table).
 - `group_names`: List of dictionaries mapping group label IDs to group names. The format matches the `group_names.csv` file structure (see [Group Labels Documentation](../data/examples/README.md#group-names)).
 - `p_group`: Probability matrix of shape `[num_groups, num_layers, n_tokens, n_neurons]` where each value `p_group[g, l, t, n]` represents the conditional probability `P(neuron=n | token=t, layer=l, group=g)`. Values are in the range [0.0, 1.0], with 0.0 assigned where no token occurrences exist for that group/layer/token combination.
+
+#### 2. `group_token_count.pkl`
+
+The output file `group_token_count.pkl` is saved to `group_dir/group_token_count.pkl` and contains:
+
+```python
+{
+    'metadata': {
+        # Same format as chosen_neurons_table metadata
+        # See [Chosen Neurons Table Documentation](../data/examples/README.md#chosen-neurons-table) for details
+    },
+    'group_names': [
+        {
+            'group_label': int,    # Group label ID
+            'group_name': str      # Group name
+        },
+        ...
+    ],
+    'token_count': np.ndarray     # Shape: [num_groups, n_tokens], dtype: int64
+}
+```
+
+**Key Fields:**
+- `metadata`: Metadata dictionary with the same format as the input `chosen_neurons_table.pkl`. For detailed format specification, see the [Chosen Neurons Table Documentation](../data/examples/README.md#chosen-neurons-table).
+- `group_names`: List of dictionaries mapping group label IDs to group names. The format matches the `group_names.csv` file structure (see [Group Labels Documentation](../data/examples/README.md#group-names)).
+- `token_count`: Count matrix of shape `[num_groups, n_tokens]` where each value `token_count[g, t]` represents the total number of times token `t` appears in group `g` (for layer 0). Since all layers share the same token sequence, only one layer's token count is saved. This is computed by summing over all neurons: `token_count = neuron_count.sum(dim=-1, keepdim=True)` and then extracting layer 0.

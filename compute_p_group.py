@@ -105,6 +105,7 @@ def compute_p_group(
     num_layers = metadata['num_layers']
     n_tokens = metadata['n_tokens']
     n_neurons = metadata['n_neurons']
+    tau = metadata['tau']
     
     group_labels_path = group_dir / 'group_labels.csv'
     group_names_path = group_dir / 'group_names.csv'
@@ -133,8 +134,8 @@ def compute_p_group(
         
         topk_indices = torch.from_numpy(sample_data['topk_indices']).to(device_obj)  # [L, T, tau]
         token_sequence = torch.from_numpy(sample_data['token_sequence']).to(device_obj)  # [T]
-        
-        L, T, tau = topk_indices.shape
+
+        L, T, _ = topk_indices.shape
         
         # create index using broadcasting
         # group index: [1, 1, 1] -> [L, T, tau]
@@ -187,6 +188,7 @@ def compute_p_group(
         
     # compute token_count: sum over neurons
     token_count = neuron_count.sum(dim=-1, keepdim=True)  # [num_groups, num_layers, n_tokens, 1]
+    token_count = token_count / tau
     
     # Normalize: P_group(neuron|token) = neuron_count / token_count
     p_group = neuron_count.float() / token_count.float()
@@ -194,7 +196,10 @@ def compute_p_group(
     # corner case: set to 0 where token_count is 0
     p_group = p_group.masked_fill_(token_count == 0, 0.0)
     
-    return p_group.cpu().numpy()
+    # Extract token_count for layer 0 only and reshape to [num_groups, n_tokens]
+    token_count_single_layer = token_count[:, 0, :, 0].cpu().numpy()  # [num_groups, n_tokens]
+    
+    return p_group.cpu().numpy(), token_count_single_layer
 
 
 def save_p_group(
@@ -215,6 +220,26 @@ def save_p_group(
         pickle.dump(save_dict, f, protocol=pickle.HIGHEST_PROTOCOL)
     
     print(f"Saved P_group to {output_path}")
+
+
+def save_token_count(
+    token_count: np.ndarray,
+    output_path: Path,
+    group_names_df: pd.DataFrame,
+    metadata: Dict
+):
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    
+    save_dict = {
+        'metadata': metadata,
+        'group_names': group_names_df.to_dict('records'),
+        'token_count': token_count
+    }
+    
+    with open(output_path, 'wb') as f:
+        pickle.dump(save_dict, f, protocol=pickle.HIGHEST_PROTOCOL)
+    
+    print(f"Saved token_count to {output_path}")
 
 
 def main():
@@ -248,7 +273,7 @@ def main():
     group_names_df = pd.read_csv(group_dir / 'group_names.csv')
     
     print(f"Computing P_group(neuron|token) on {args.device}...")
-    p_group = compute_p_group(
+    p_group, token_count = compute_p_group(
         chosen_neurons_table_path=chosen_neurons_table_path,
         group_dir=group_dir,
         device=args.device
@@ -259,6 +284,9 @@ def main():
     print(f"P_group range: [{p_group.min():.6f}, {p_group.max():.6f}]")
     
     save_p_group(p_group, output_path, group_names_df, metadata)
+    
+    token_count_path = group_dir / 'group_token_count.pkl'
+    save_token_count(token_count, token_count_path, group_names_df, metadata)
     
     print("Done!")
 
