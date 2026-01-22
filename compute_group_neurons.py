@@ -43,6 +43,13 @@ def compute_group_neurons(
     p_group_path = p_group_dir / 'p_group.pkl'
     with open(p_group_path, 'rb') as f:
         data = pickle.load(f)
+    group_token_count_path = p_group_dir / 'group_token_count.pkl'
+    with open(group_token_count_path, 'rb') as f:
+        group_token_count_data = pickle.load(f)
+    # [num_groups, n_tokens]
+    group_token_count = group_token_count_data['token_count']
+    # [num_groups, n_tokens]
+    group_token_exists = group_token_count > 0
     
     p_group = data['p_group']
     group_names = data['group_names']
@@ -50,7 +57,6 @@ def compute_group_neurons(
     
     n_neurons = metadata['n_neurons']
     num_layers = metadata['num_layers']
-    n_tokens = p_group.shape[2]
     num_groups = p_group.shape[0]
     
     group_label_to_name = {item['group_label']: item['group_name'] for item in group_names}
@@ -58,12 +64,18 @@ def compute_group_neurons(
     device_obj = torch.device(device)
     p_group_tensor = torch.from_numpy(p_group).to(device_obj)
     
+    # [num_groups] 
+    group_total_token = np.sum(group_token_exists, axis=-1)
+    group_total_token = torch.from_numpy(group_total_token).float().to(device_obj)
+    # [num_groups, 1, 1]
+    group_total_token = group_total_token.unsqueeze(-1).unsqueeze(-1)
+    
     random_baseline = round(n_neurons * random_baseline_parameter) / n_neurons
 
     # shape: [num_groups, num_layers, n_tokens, n_neurons]
     indicator_matrix = p_group_tensor > random_baseline
     # shape: [num_groups, num_layers, n_neurons]
-    activation_percentage = indicator_matrix.sum(dim=2).float() / n_tokens
+    activation_percentage = indicator_matrix.sum(dim=2).float() / group_total_token
     # shape: [num_groups, num_layers, n_neurons] bool
     group_neurons = activation_percentage > group_threshold
     
@@ -112,6 +124,9 @@ def main():
     if not (p_group_dir / 'p_group.pkl').exists():
         raise FileNotFoundError(f"p_group.pkl not found in {p_group_dir}")
     print(f"Computing group neurons on {args.device}...")
+
+    if not (p_group_dir / 'group_token_count.pkl').exists():
+        raise FileNotFoundError(f"group_token_count.pkl not found in {p_group_dir}")
     
     group_neurons = compute_group_neurons(
         p_group_dir=p_group_dir,
