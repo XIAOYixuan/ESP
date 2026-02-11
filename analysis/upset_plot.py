@@ -9,7 +9,10 @@ This script reads a group_neurons.json file and creates:
 
 import json
 import argparse
+import warnings
 from pathlib import Path
+
+warnings.filterwarnings("ignore", category=FutureWarning, module="upsetplot")
 from upsetplot import from_memberships, UpSet
 import matplotlib.pyplot as plt
 
