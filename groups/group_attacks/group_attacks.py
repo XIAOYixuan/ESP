@@ -23,6 +23,7 @@ def parse_args():
     parser.add_argument("txt_file", help="Path to txt file: uttid \\t dataset_name \\t speaker \\t attacker \\t label")
     parser.add_argument("--dataset_name", help="Dataset name (auto-extracted if not provided)")
     parser.add_argument("--split_name", help="Split name (auto-extracted if not provided)")
+    parser.add_argument("--model_name", default="xlsr", help="Model name; output under group_attacks/{model_name}/{dataset}/{split} (default: xlsr)")
     return parser.parse_args()
 
 
@@ -50,7 +51,7 @@ def main():
         print("Error: Could not extract dataset_name/split_name. Provide --dataset_name and --split_name.", file=sys.stderr)
         sys.exit(1)
     
-    output_dir = Path(__file__).parent / dataset_name / split_name
+    output_dir = Path(__file__).parent / args.model_name / dataset_name / split_name
     output_dir.mkdir(parents=True, exist_ok=True)
     
     df = pd.read_csv(args.txt_file, sep='\t', header=None, names=['uttid', 'dataset_name', 'speaker', 'attacker', 'label'])

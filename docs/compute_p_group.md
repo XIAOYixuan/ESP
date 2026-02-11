@@ -119,8 +119,8 @@ python compute_p_group.py \
 A more complete example:
 ```bash
 python compute_p_group.py \
-    xlsr/ASVSpoof19/dev/chosen_neurons_table.pkl \
-    group_silence/ASVSpoof19/dev \
+    tmp/xlsr/ASVSpoof19/dev/chosen_neurons_table.pkl \
+    group_silence/xlsr/ASVSpoof19/dev \
     --device cuda
 ```
 
@@ -179,3 +179,10 @@ The output file `group_token_count.pkl` is saved to `group_dir/group_token_count
 - `metadata`: Metadata dictionary with the same format as the input `chosen_neurons_table.pkl`. For detailed format specification, see the [Chosen Neurons Table Documentation](../data/examples/README.md#chosen-neurons-table).
 - `group_names`: List of dictionaries mapping group label IDs to group names. The format matches the `group_names.csv` file structure (see [Group Labels Documentation](../data/examples/README.md#group-names)).
 - `token_count`: Count matrix of shape `[num_groups, n_tokens]` where each value `token_count[g, t]` represents the total number of times token `t` appears in group `g` (for layer 0). Since all layers share the same token sequence, only one layer's token count is saved. This is computed by summing over all neurons: `token_count = neuron_count.sum(dim=-1, keepdim=True)` and then extracting layer 0.
+
+## Apendix
+
+What chosen_neurons_table.pkl are provided:
+- tmp/xlsr/asv19.dev_topk.pkl: Used for ASVSpoof19 dev set.
+- tmp/xlsr/asv19.test_topk.pkl: Used for ASVSpoof19 test set.
+- tmp/xlsr/ITW_topk.pkl: Used for ITW set.

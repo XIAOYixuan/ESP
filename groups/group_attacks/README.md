@@ -48,7 +48,7 @@ A19: VC
 python group_attacks.py /path/to/dataset_meta/ASVSpoof19/dev.txt
 ```
 
-The output files will be saved under `group_attacks/{dataset_name}/{split_name}/`
+The output files will be saved under `group_attacks/{model_name}/{dataset_name}/{split_name}/`
 
 The dataset name can be automatically extracted from the txt path: `.../dataset_meta/{dataset_name}/{split_name}.txt`
 

@@ -53,8 +53,8 @@ def main():
     plt.savefig(output_path.with_suffix('.png'), dpi=150, bbox_inches='tight')
     plt.close()
     
-    print(f'Saved: {output_path}')
-    print(f'Saved: {output_path.with_suffix(".png")}')
+    print(f'Saved: {output_path.resolve()}')
+    print(f'Saved: {output_path.with_suffix(".png").resolve()}')
 
 
 if __name__ == '__main__':

@@ -36,10 +36,10 @@ Output:
 Example:
 ```bash
 python analysis/matrix_similarity.py \
-    --matrix1 groups/group_authenticity/ASVSpoof19/dev/visualize_neurons/bonafide.npy \
-    --matrix2 groups/group_authenticity/ASVSpoof19/test/visualize_neurons/bonafide.npy \
-    --output_dir groups/group_authenticity/ASVSpoof19/similarity
+    --matrix1 groups/group_authenticity/xlsr/ASVSpoof19/dev/visualize_neurons/bonafide.npy \
+    --matrix2 groups/group_authenticity/xlsr/ASVSpoof19/test/visualize_neurons/bonafide.npy \
+    --output_dir groups/group_authenticity/xlsr/ASVSpoof19/similarity
 ```
 
 The output will be saved as:
-`groups/group_authenticity/ASVSpoof19/similarity/ASVSpoof19-dev-bonafide-ASVSpoof19-test-bonafide.json`
+`groups/group_authenticity/xlsr/ASVSpoof19/similarity/ASVSpoof19-dev-bonafide-ASVSpoof19-test-bonafide.json`

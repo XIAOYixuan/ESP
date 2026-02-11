@@ -57,7 +57,7 @@ Basic usage:
 python group_silence.py /path/to/dataset_meta/ASVSpoof19/test.tsv /path/to/chosen_neurons_table.pkl
 ```
 
-The output files will be saved under `group_silence/{dataset_name}/{split_name}/`
+The output files will be saved under `group_silence/{model_name}/{dataset_name}/{split_name}/`
 The dataset name can be automatically extracted from the tsv path: `.../dataset_meta/{dataset_name}/{split_name}.tsv`
 Otherwise, the user should provide the dataset name and split name as arguments.
 

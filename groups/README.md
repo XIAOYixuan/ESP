@@ -17,7 +17,7 @@ See [group_silence/README.md](group_silence/README.md) for documentation on the 
 ## Output format
 
 The group info for a given dataset must be stored in the following sub dir:
-.../dataset_name/split/
+.../model_name/dataset_name/split/
 
 Under the split dir, there should be two files:
 - group_labels.csv

@@ -31,6 +31,7 @@ According to [pn_fn_frontend_explain.md](pn_fn_frontend_explain.md), there are t
 
 ## Outputs
 - a json file with the group neurons for each group and layer, the file name is group_neurons.json and saved under the p_group_dir
+- the activation percentage matrix, shape [num_group, num_layers, n_neurons]
 
 The format is described in [Group Neurons Documentation](../data/examples/README.md#group-neurons)
 
@@ -42,6 +43,6 @@ python compute_group_neurons.py p_group_dir
 
 A more complete example:
 ```bash
-python compute_group_neurons.py group_silence/ASVSpoof19/dev 
+python compute_group_neurons.py group_silence/xlsr/ASVSpoof19/dev 
 ```
 

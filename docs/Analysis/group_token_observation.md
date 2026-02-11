@@ -28,5 +28,5 @@ python analysis/group_token_histogram.py {working_dir}/data/group_silence/ASVSpo
 
 A more complete example:
 ```bash
-python analysis/group_token_histogram.py groups/group_silence/ASVSpoof19/dev
+python analysis/group_token_histogram.py groups/group_silence/xlsr/ASVSpoof19/dev
 ```

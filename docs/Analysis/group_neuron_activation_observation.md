@@ -55,8 +55,8 @@ Create a subdir named "group_neuron_activation/histogram" under {working_dir}/da
 Usage:
 ```bash
 # Default (sorted)
-python group_neuron_activation_histogram.py {working_dir}/data/group_silence/ASVSpoof19/dev -l 1 -t 0
+python analysis/group_neuron_activation_histogram.py {working_dir}/data/group_silence/ASVSpoof19/dev -l 1 -t 0
 
 # Unsorted (preserves original neuron order)
-python group_neuron_activation_histogram.py {working_dir}/data/group_silence/ASVSpoof19/dev -l 1 -t 0 --unsort
+python analysis/group_neuron_activation_histogram.py {working_dir}/data/group_silence/ASVSpoof19/dev -l 1 -t 0 --unsort
 ```

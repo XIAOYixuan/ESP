@@ -39,17 +39,17 @@ Naming:
 
 Example:
 ```bash
-python analysis/visualize_neurons.py --neurons groups/group_authenticity/ASVSpoof19/dev/group_neurons.json
+python analysis/visualize_neurons.py --neurons groups/group_authenticity/xlsr/ASVSpoof19/dev/group_neurons.json
 ```
-The output will be saved under groups/group_authenticity/ASVSpoof19/dev/visualize_neurons/
+The output will be saved under groups/group_authenticity/xlsr/ASVSpoof19/dev/visualize_neurons/
 
 or with custom layer and token counts:
 ```bash
-python analysis/visualize_neurons.py --neurons groups/group_authenticity/ASVSpoof19/dev/group_neurons.json --n_layer 24 --n_token 4096
+python analysis/visualize_neurons.py --neurons groups/group_authenticity/xlsr/ASVSpoof19/dev/group_neurons.json --n_layer 24 --n_token 4096
 ```
 
 or 
 ```bash
-python analysis/visualize_neurons.py --neurons groups/group_authenticity/ASVSpoof19/dev/upset_plot/unique_group_neurons.json
+python analysis/visualize_neurons.py --neurons groups/group_authenticity/xlsr/ASVSpoof19/dev/upset_plot/unique_group_neurons.json
 ```
-The output will be saved under groups/group_authenticity/ASVSpoof19/dev/upset_plot/
+The output will be saved under groups/group_authenticity/xlsr/ASVSpoof19/dev/upset_plot/

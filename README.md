@@ -82,14 +82,14 @@ First, define a group type (e.g., authenticity, silence) and create the correspo
 For each group type and dataset, place the group label files in the following directory structure:
 
 ```
-groups/{group_name}/{dataset_name}/{split_name}/
+groups/{group_name}/{model_name}/{dataset_name}/{split_name}/
 ├── group_labels.csv
 └── group_names.csv
 ```
 
 **Example:**
 ```
-groups/group_authenticity/ASVSpoof19/test/
+groups/group_authenticity/xlsr/ASVSpoof19/test/
 ├── group_labels.csv
 └── group_names.csv
 ```
@@ -112,7 +112,7 @@ Compute the conditional probability matrix P_group(neuron|token) using GPU-optim
 ```bash
 python compute_p_group.py \
     /path/to/chosen_neurons_table.pkl \
-    groups/group_authenticity/ASVSpoof19/test/ \
+    groups/group_authenticity/xlsr/ASVSpoof19/test/ \
     --device cuda
 ```
 
@@ -122,7 +122,7 @@ python compute_p_group.py \
 - `--device`: Device to use (`cuda` or `cpu`, default: `cuda`)
 
 **Output:**
-- `groups/group_authenticity/ASVSpoof19/test/p_group.pkl`: Probability matrix of shape `[num_groups, num_layers, n_tokens, n_neurons]`
+- `groups/group_authenticity/xlsr/ASVSpoof19/test/p_group.pkl`: Probability matrix of shape `[num_groups, num_layers, n_tokens, n_neurons]`
 
 ### Step 3: Compute Group Neurons
 
@@ -130,7 +130,7 @@ Extract neurons that are consistently activated for each group:
 
 ```bash
 python compute_group_neurons.py \
-    groups/group_authenticity/ASVSpoof19/test/ \
+    groups/group_authenticity/xlsr/ASVSpoof19/test/ \
     --device cuda \
     --random-baseline-parameter 0.01 \
     --group-threshold 0.8
@@ -143,7 +143,7 @@ python compute_group_neurons.py \
 - `--group-threshold`: Threshold for group neurons (default: 0.8)
 
 **Output:**
-- `groups/group_authenticity/ASVSpoof19/test/group_neurons.json`: Dictionary mapping layers to group names to neuron indices
+- `groups/group_authenticity/xlsr/ASVSpoof19/test/group_neurons.json`: Dictionary mapping layers to group names to neuron indices
 
 **Output Format:**
 ```json

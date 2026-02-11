@@ -29,7 +29,7 @@ Input:
 1. path/to/groups: default is groups/
 
 Steps:
-1. Loop over all the groups dirs `groups/group_types/dataset/split/`
+1. Loop over all the groups dirs `groups/group_types/model_name/dataset/split/`
 2. For each group dir, get the group_label and group_name using `group_labels.csv` and `group_names.csv`
 3. Collect all the tuples and create mapping
 
@@ -60,8 +60,8 @@ Input:
 2. model name: default is xlsr
 
 Steps:
-1. Loop over all the model output dirs `groups/group_types/dataset/split/model_name`
-    - if model_name is xlsr, we just loop over `groups/group_types/dataset/split/`, because the results related to xlsr are saved directly under the group dir.
+1. Loop over all the model output dirs `groups/group_types/model_name/dataset/split/`
+    - Each model has its own level (e.g. xlsr), so results for that model are under the group dir at `groups/group_types/model_name/dataset/split/`.
 2. For each model output dir, load the activation percentage matrix from `activation_percentage.npy` [num_groups, num_layers, n_neurons]
 3. Create a global representation matrix [n_items, num_layers*num_neurons]
 

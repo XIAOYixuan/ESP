@@ -21,7 +21,7 @@ Basic usage:
 python group_authenticity.py /path/to/dataset_meta/ASVSpoof19/test.txt
 ```
 
-The output files will be saved under `group_authenticity/{dataset_name}/{split_name}/`
+The output files will be saved under `group_authenticity/{model_name}/{dataset_name}/{split_name}/`
 
 The dataset name can be automatically extracted from the txt path: `.../dataset_meta/{dataset_name}/{split_name}.txt`
 

@@ -74,16 +74,16 @@ Under these directory, there should be two files:
 - group_names.csv
 
 The group path format is:
-groups/{group_type}/{dataset_name}/{split_name}/
+groups/{group_type}/{model_name}/{dataset_name}/{split_name}/
 
 Output:
-It creates a new directory with the naming format: group_AXB/{dataset_name}/{split_name}
+It creates a new directory with the naming format: group_AXB/{model_name}/{dataset_name}/{split_name}
 
 
 Example:
 ```bash
 
-python combinatorial_groups_AXB/combine.py --a groups/group_authenticity/ASVSpoof19/dev --b groups/group_silence/ASVSpoof19/dev
+python combinatorial_groups_AXB/combine.py --a groups/group_authenticity/xlsr/ASVSpoof19/dev --b groups/group_silence/xlsr/ASVSpoof19/dev
 ```
 
-It creates a new directory `group_authenticity_silence/ASVSpoof19/dev`
+It creates a new directory `group_authenticity_silence/xlsr/ASVSpoof19/dev`

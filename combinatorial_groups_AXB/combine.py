@@ -89,20 +89,22 @@ def main():
     path_a = Path(args.a)
     path_b = Path(args.b)
 
-    # get the last two parts of the path and join them 
-    cmp_a = "/".join(path_a.parts[-2:])
-    cmp_b = "/".join(path_b.parts[-2:])
+    # format: groups/{group_type}/{model_name}/{dataset_name}/{split_name}/
+    if len(path_a.parts) < 5 or len(path_b.parts) < 5:
+        raise ValueError("Path must have at least 5 components: group_type/model_name/dataset_name/split_name")
+    group_type_a = path_a.parts[-4]
+    model_name_a = path_a.parts[-3]
+    dataset_name_a = path_a.parts[-2]
+    split_name_a = path_a.parts[-1]
+    model_name_b = path_b.parts[-3]
+    cmp_a = "/".join(path_a.parts[-3:])
+    cmp_b = "/".join(path_b.parts[-3:])
     if cmp_a != cmp_b:
-        raise ValueError(f"Comparison paths do not match: {cmp_a} != {cmp_b}")
+        raise ValueError(f"Model/dataset/split of both paths must match: {cmp_a} != {cmp_b}")
+    if model_name_a != model_name_b:
+        raise ValueError(f"Model name must match: {model_name_a} != {model_name_b}")
 
-
-    # format: groups/{group_type}/{dataset_name}/{split_name}/
-    group_type_a = path_a.parts[1]
-    group_type_b = path_b.parts[1]
-    dataset_name_a = path_a.parts[2]
-    split_name_a = path_a.parts[3]
-
-    output_dir = Path(f"combinatorial_groups_AXB/{group_type_a}::{group_type_b}/{dataset_name_a}/{split_name_a}")
+    output_dir = Path(f"combinatorial_groups_AXB/{group_type_a}::{group_type_b}/{model_name_a}/{dataset_name_a}/{split_name_a}")
 
     combine_groups(path_a, path_b, output_dir)
 
