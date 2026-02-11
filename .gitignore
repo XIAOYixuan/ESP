@@ -1,0 +1,55 @@
+# Ignore softlinks (symbolic links)
+groups/dataset_meta
+groups/xlsr
+
+# Ignore data files in groups/group_* directories (but keep .py files)
+# Markdown files (analysis documents)
+groups/group_*/*/*.md
+groups/group_*/*/*/*.md
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDE files
+.vscode/
+.idea/
+.cursor/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Data files (if they shouldn't be committed)
+*.pkl
+*.pickle
+
+# Logs
+*.log
+*.png
+*.npy
+*.csv
+*.json
+*.parquet
+Notes/
+tmp/
+
+analysis/results/
+groups/dataset_meta
+groups/xlsr
+.cursor/
+
+agent_helper/
+batch_exp/
