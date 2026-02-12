@@ -7,7 +7,7 @@ This implements the optimized algorithm described in [compute_p_group.md](docs/c
 2. Get token_count matrix [num_groups, num_layers, n_tokens, 1]
 3. Normalize to get P_group(neuron|token)
 """
-
+from typing import Optional
 import pickle
 import ast
 from pathlib import Path
@@ -89,6 +89,15 @@ def validate_indices(
             f"Expected range [0, {n_neurons-1}], but found values: {invalid_neurons.unique().cpu().tolist()}"
         )
 
+def can_fast_load(chosen_neurons_table_path: Path) -> Optional[Path]:
+    """Check if the path also exist in /dev/shm"""
+    # format: ../{model_name}/{dataset}/{partition}/chosen_neurons_table.pkl
+    model_name, dataset, partition = chosen_neurons_table_path.parts[-4:-1]
+    shm_path = Path(f"/dev/shm/{model_name}/{dataset}/{partition}/chosen_neurons_table.pkl")
+    print(f"Checking if {shm_path} exists...")
+    if shm_path.exists():
+        return shm_path
+    return None
 
 def compute_p_group(
     chosen_neurons_table_path: Path,
@@ -96,17 +105,17 @@ def compute_p_group(
     device: str = 'cuda'
 ) -> np.ndarray:
 
-    with open(chosen_neurons_table_path, 'rb') as f:
-        data = pickle.load(f)
-    
-    metadata = data['metadata']
-    samples = data['samples']
-    
-    num_layers = metadata['num_layers']
-    n_tokens = metadata['n_tokens']
-    n_neurons = metadata['n_neurons']
-    tau = metadata['tau']
-    
+    print(f"Loading chosen_neurons_table from {chosen_neurons_table_path}...")
+    shm_path = can_fast_load(chosen_neurons_table_path)
+    if shm_path is not None:
+        print(f"Loading chosen_neurons_table from {shm_path}...")
+        with open(shm_path, 'rb') as f:
+            data = pickle.load(f)
+    else:
+        with open(chosen_neurons_table_path, 'rb') as f:
+            data = pickle.load(f)
+    print(f"Loading chosen_neurons_table done")
+
     group_labels_path = group_dir / 'group_labels.csv'
     group_names_path = group_dir / 'group_names.csv'
 
