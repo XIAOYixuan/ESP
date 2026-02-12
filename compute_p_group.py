@@ -7,11 +7,11 @@ This implements the optimized algorithm described in [compute_p_group.md](docs/c
 2. Get token_count matrix [num_groups, num_layers, n_tokens, 1]
 3. Normalize to get P_group(neuron|token)
 """
-from typing import Optional
+from typing import Any, Dict, Optional
 import pickle
 import ast
 from pathlib import Path
-from typing import Dict, Union
+from typing import Union
 import numpy as np
 import pandas as pd
 import torch
@@ -100,21 +100,16 @@ def can_fast_load(chosen_neurons_table_path: Path) -> Optional[Path]:
     return None
 
 def compute_p_group(
-    chosen_neurons_table_path: Path,
+    chosen_neurons_data: Dict[str, Any],
     group_dir: Path,
     device: str = 'cuda'
 ) -> np.ndarray:
-
-    print(f"Loading chosen_neurons_table from {chosen_neurons_table_path}...")
-    shm_path = can_fast_load(chosen_neurons_table_path)
-    if shm_path is not None:
-        print(f"Loading chosen_neurons_table from {shm_path}...")
-        with open(shm_path, 'rb') as f:
-            data = pickle.load(f)
-    else:
-        with open(chosen_neurons_table_path, 'rb') as f:
-            data = pickle.load(f)
-    print(f"Loading chosen_neurons_table done")
+    metadata = chosen_neurons_data['metadata']
+    samples = chosen_neurons_data['samples']
+    num_layers = metadata['num_layers']
+    n_tokens = metadata['n_tokens']
+    n_neurons = metadata['n_neurons']
+    tau = metadata['tau']
 
     group_labels_path = group_dir / 'group_labels.csv'
     group_names_path = group_dir / 'group_names.csv'
@@ -275,15 +270,24 @@ def main():
     chosen_neurons_table_path = Path(args.chosen_neurons_table_path)
     group_dir = Path(args.group_dir)
     output_path = group_dir / 'p_group.pkl'
-    
-    with open(chosen_neurons_table_path, 'rb') as f:
-        data = pickle.load(f)
+
+    print(f"Loading chosen_neurons_table from {chosen_neurons_table_path}...")
+    shm_path = can_fast_load(chosen_neurons_table_path)
+    if shm_path is not None:
+        print(f"Fast loading from {shm_path}...")
+        with open(shm_path, 'rb') as f:
+            data = pickle.load(f)
+    else:
+        with open(chosen_neurons_table_path, 'rb') as f:
+            data = pickle.load(f)
+    print(f"Loading chosen_neurons_table done.")
+
     metadata = data['metadata']
     group_names_df = pd.read_csv(group_dir / 'group_names.csv')
-    
+
     print(f"Computing P_group(neuron|token) on {args.device}...")
     p_group, token_count = compute_p_group(
-        chosen_neurons_table_path=chosen_neurons_table_path,
+        chosen_neurons_data=data,
         group_dir=group_dir,
         device=args.device
     )
