@@ -81,7 +81,7 @@ def load_utt2frames(pkl_file):
     with open(pkl_file, "rb") as f:
         data = pickle.load(f)
     utt2frames = {}
-    for sample_data in data["samples"]:
+    for sample_data in tqdm(data["samples"], desc="Loading utt2frames"):
         sample_id = sample_data["sample_id"]
         num_frames = len(sample_data["token_sequence"])
         utt2frames[sample_id] = num_frames
