@@ -6,7 +6,7 @@ Some neurons are widely activated across all tokens, we want to focus on specifi
 
 We can view each representation as 
 
-X[global_id] = common + dataset_shift[D] + group_background[g] + group_label_effect[global_id]
+X[global_id] = common + dataset_shift[D] + group_label_effect[global_id]
 
 We just want to compare the group_label_effect[global_id] between two representations. 
 
@@ -18,11 +18,29 @@ residualX = X[group_label_1] - X[group_label_2]
 
 If there are more than two labels, we can use the following methods:
 
-residualX = X[group_label_1] - mean(X for all other group_labels)
+residualX = X[group_label_1] - weighted_mean(X for all other group_labels)
 
 the above two is actually equivalent, it's one vs the rest, like exclusion operation.
 
 Then we apply column z-score -> row L2 normalize -> cosine similarity. Similar to the [global_cos_similarity_heatmap.md](global_cos_similarity_heatmap.md). Implementation can be found in [analysis/residual_cos_similarity_heatmap.py](../analysis/residual_cos_similarity_heatmap.py).
+
+### Weighted Mean
+
+We don't simply compute the mean of the other group_labels, we use a weighted mean.
+
+For utterance-wise group labels, the weighted mean for a group label i is defined by:
+num_of_utterances_in_group_label_i / num_of_utterances_in_all_group_labels
+
+For frame-wise group labels, the weighted mean for a group label i is defined by:
+num_of_frames_in_group_label_i / num_of_frames_in_all_group_labels
+
+The count is loaded from precomputed cache:
+`analysis/group_label_distribution/group_label_distribution.pkl`.
+
+Generate the cache first with:
+`python analysis/group_label_distribution.py`
+
+One can also find the int id to str meaning using the group_names.csv file, which is under the same dir as the group_labels.csv file.
 
 ### How to get all the group_ids corresponding to a group_label?
 
